@@ -15,6 +15,7 @@ async function run() {
   const password = process.env.ADMIN_PASSWORD || "supersecurepassword123";
 
   const passwordHash = await bcrypt.hash(password, 10);
+  await db.delete(schema.admins);
   await db.insert(schema.admins).values({
     email,
     passwordHash,

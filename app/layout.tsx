@@ -15,10 +15,10 @@ const spaceGrotesk = Space_Grotesk({
 
 export const metadata: Metadata = {
   title: {
-    template: "%s | Ical — Fullstack Developer",
-    default: "Ical — Fullstack Developer",
+    template: "%s | Teuku Vaickal Rizki Irdian | Fullstack Developer & AI Engineer",
+    default: "Teuku Vaickal Rizki Irdian | Fullstack Developer & AI Engineer",
   },
-  description: "Portfolio website of Teuku Vaickal Rizki Irdian (Ical) — Fullstack Developer.",
+  description: "Portfolio website of Teuku Vaickal Rizki Irdian | Fullstack Developer & AI Engineer.",
   metadataBase: new URL("https://icaluwu.site"),
   alternates: {
     canonical: "/",

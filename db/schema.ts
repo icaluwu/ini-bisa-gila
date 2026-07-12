@@ -49,3 +49,11 @@ export const blogPosts = pgTable("blog_posts", {
   createdAt: timestamp("created_at", { mode: "date" }).defaultNow(),
   updatedAt: timestamp("updated_at", { mode: "date" }).defaultNow(),
 });
+
+export const galleryImages = pgTable("gallery_images", {
+  id: serial("id").primaryKey(),
+  url: text("url").notNull(),
+  title: varchar("title", { length: 255 }).notNull(),
+  fileSize: integer("file_size").notNull(),
+  createdAt: timestamp("created_at", { mode: "date" }).defaultNow(),
+});

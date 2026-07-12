@@ -1,10 +1,11 @@
 "use client";
 
-import React, { useState, useTransition } from "react";
+import React, { useState, useTransition, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { addBlogPost, editBlogPost } from "./actions";
-import { ArrowLeft, Save, Eye, Edit } from "lucide-react";
+import { ArrowLeft, Save, Eye, Edit, Image as ImageIcon } from "lucide-react";
 import Link from "next/link";
+import ImageGalleryModal from "./ImageGalleryModal";
 
 interface BlogFormProps {
   editMode?: boolean;
@@ -25,6 +26,8 @@ export default function BlogForm({ editMode = false, initialData }: BlogFormProp
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
   const [activeTab, setActiveTab] = useState<"edit" | "preview">("edit");
+  const [isGalleryOpen, setIsGalleryOpen] = useState(false);
+  const textareaRef = useRef<HTMLTextAreaElement>(null);
 
   const [formData, setFormData] = useState({
     title: initialData?.title || "",
@@ -36,6 +39,28 @@ export default function BlogForm({ editMode = false, initialData }: BlogFormProp
     metaDescription: initialData?.metaDescription || "",
     published: initialData?.published || false,
   });
+
+  const handleSelectImage = (url: string, title: string) => {
+    const textarea = textareaRef.current;
+    if (!textarea) return;
+
+    const imgTag = `<img src="${url}" alt="${title}" class="rounded-lg border-2 border-foreground shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] aspect-video object-cover my-6 w-full" />`;
+
+    const startPos = textarea.selectionStart;
+    const endPos = textarea.selectionEnd;
+    const textBefore = formData.content.substring(0, startPos);
+    const textAfter = formData.content.substring(endPos, formData.content.length);
+
+    const newContent = textBefore + imgTag + textAfter;
+    setFormData({ ...formData, content: newContent });
+    setIsGalleryOpen(false);
+
+    // Reposition cursor after the tag
+    setTimeout(() => {
+      textarea.focus();
+      textarea.selectionStart = textarea.selectionEnd = startPos + imgTag.length;
+    }, 0);
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -93,6 +118,14 @@ export default function BlogForm({ editMode = false, initialData }: BlogFormProp
               <div className="flex gap-2">
                 <button
                   type="button"
+                  onClick={() => setIsGalleryOpen(true)}
+                  className="px-3 py-1 text-xs font-bold border-2 border-foreground rounded flex items-center gap-1 transition-all bg-background hover:bg-muted"
+                >
+                  <ImageIcon className="h-3 w-3" />
+                  <span>Gallery</span>
+                </button>
+                <button
+                  type="button"
                   onClick={() => setActiveTab("edit")}
                   className={`px-3 py-1 text-xs font-bold border-2 border-foreground rounded flex items-center gap-1 transition-all ${
                     activeTab === "edit" ? "bg-accent" : "bg-background hover:bg-muted"
@@ -116,6 +149,7 @@ export default function BlogForm({ editMode = false, initialData }: BlogFormProp
 
             {activeTab === "edit" ? (
               <textarea
+                ref={textareaRef}
                 required
                 rows={18}
                 value={formData.content}
@@ -222,6 +256,12 @@ export default function BlogForm({ editMode = false, initialData }: BlogFormProp
           </button>
         </div>
       </form>
+
+      <ImageGalleryModal
+        isOpen={isGalleryOpen}
+        onClose={() => setIsGalleryOpen(false)}
+        onSelectImage={handleSelectImage}
+      />
     </div>
   );
 }
