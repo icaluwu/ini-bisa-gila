@@ -1,0 +1,40 @@
+"use client";
+
+import React, { useTransition } from "react";
+import { useRouter } from "next/navigation";
+import { deleteBlogPost } from "./actions";
+import { Trash2 } from "lucide-react";
+
+interface DeleteButtonProps {
+  id: number;
+}
+
+export default function DeleteButton({ id }: DeleteButtonProps) {
+  const router = useRouter();
+  const [isPending, startTransition] = useTransition();
+
+  const handleDelete = () => {
+    if (confirm("Are you sure you want to delete this blog post?")) {
+      startTransition(async () => {
+        try {
+          await deleteBlogPost(id);
+          router.refresh();
+        } catch (err) {
+          console.error(err);
+          alert("Failed to delete post. Check console logs.");
+        }
+      });
+    }
+  };
+
+  return (
+    <button
+      onClick={handleDelete}
+      disabled={isPending}
+      className="neo-btn-primary bg-red-500 hover:bg-red-600 text-white text-xs px-2.5 py-1 flex items-center gap-1"
+    >
+      <Trash2 className="h-3.5 w-3.5" />
+      <span>{isPending ? "Deleting..." : "Delete"}</span>
+    </button>
+  );
+}

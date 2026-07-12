@@ -1,0 +1,107 @@
+@import "tailwindcss";
+@plugin "@tailwindcss/typography";
+
+
+:root {
+  --background: #FAFAF7;
+  --foreground: #1A1A1D;
+  --primary: #FF5A36;
+  --secondary: #2E86FF;
+  --accent: #FFC93C;
+  --muted: #E8E6DF;
+  --border: #D8D5CC;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-primary: var(--primary);
+  --color-secondary: var(--secondary);
+  --color-accent: var(--accent);
+  --color-muted: var(--muted);
+  --color-border: var(--border);
+  
+  --font-sans: var(--font-inter);
+  --font-heading: var(--font-space-grotesk);
+}
+
+body {
+  background-color: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-sans), sans-serif;
+}
+
+/* Neo-brutalist custom utilities */
+.neo-card {
+  background-color: var(--muted);
+  border: 2px solid var(--foreground);
+  border-radius: 8px;
+  box-shadow: 4px 4px 0px 0px var(--foreground);
+  transition: all 0.15s ease-in-out;
+}
+
+.neo-card:hover {
+  transform: translate(-2px, -2px);
+  box-shadow: 6px 6px 0px 0px var(--foreground);
+}
+
+.neo-btn-primary {
+  background-color: var(--primary);
+  color: #ffffff;
+  border: 2px solid var(--foreground);
+  border-radius: 6px;
+  font-weight: 700;
+  box-shadow: 3px 3px 0px 0px var(--foreground);
+  transition: all 0.15s ease-in-out;
+  cursor: pointer;
+}
+
+.neo-btn-primary:hover {
+  transform: translate(-1px, -1px);
+  box-shadow: 4px 4px 0px 0px var(--foreground);
+}
+
+.neo-btn-secondary {
+  background-color: var(--secondary);
+  color: #ffffff;
+  border: 2px solid var(--foreground);
+  border-radius: 6px;
+  font-weight: 700;
+  box-shadow: 3px 3px 0px 0px var(--foreground);
+  transition: all 0.15s ease-in-out;
+  cursor: pointer;
+}
+
+.neo-btn-secondary:hover {
+  transform: translate(-1px, -1px);
+  box-shadow: 4px 4px 0px 0px var(--foreground);
+}
+
+.neo-btn-accent {
+  background-color: var(--accent);
+  color: var(--foreground);
+  border: 2px solid var(--foreground);
+  border-radius: 6px;
+  font-weight: 700;
+  box-shadow: 3px 3px 0px 0px var(--foreground);
+  transition: all 0.15s ease-in-out;
+  cursor: pointer;
+}
+
+.neo-btn-accent:hover {
+  transform: translate(-1px, -1px);
+  box-shadow: 4px 4px 0px 0px var(--foreground);
+}
+
+.neo-input {
+  background-color: #ffffff;
+  border: 2px solid var(--foreground);
+  border-radius: 6px;
+  outline: none;
+  transition: all 0.15s ease-in-out;
+  padding: 0.5rem 0.75rem;
+}
+
+.neo-input:focus {
+  box-shadow: 2px 2px 0px 0px var(--foreground);
+}
