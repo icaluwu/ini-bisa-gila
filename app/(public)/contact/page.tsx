@@ -29,7 +29,7 @@ export default function ContactPage() {
         <div className="md:col-span-5 flex flex-col gap-6">
           <h2 className="text-2xl font-heading font-black">Let&apos;s Build Something!</h2>
           <p className="text-md text-foreground/80 leading-relaxed">
-            Have a project in mind, want to hire me, or just want to chat about anime, cosplay, or coding? Drop a message!
+            Have a project in mind, want to hire me, or just want to chat about technology, design, or coding? Drop a message!
           </p>
 
           <div className="flex flex-col gap-4 pt-4">
@@ -39,8 +39,8 @@ export default function ContactPage() {
               </div>
               <div className="flex flex-col">
                 <span className="text-xs font-bold text-foreground/50">Email</span>
-                <a href="mailto:ical@icaluwu.site" className="text-sm font-bold hover:text-secondary">
-                  ical@icaluwu.site
+                <a href="mailto:rizdian31@gmail.com" className="text-sm font-bold hover:text-secondary">
+                  rizdian31@gmail.com
                 </a>
               </div>
             </div>
@@ -51,7 +51,7 @@ export default function ContactPage() {
               </div>
               <div className="flex flex-col">
                 <span className="text-xs font-bold text-foreground/50">WhatsApp</span>
-                <span className="text-sm font-bold">+62 812-3456-7890</span>
+                <span className="text-sm font-bold">+62 878-9654-2511</span>
               </div>
             </div>
 

@@ -10,7 +10,7 @@ export default function Footer() {
             ICALUWU<span className="text-primary">.site</span>
           </p>
           <p className="text-sm text-foreground/75 text-center md:text-left">
-            Built with Next.js, Neon Postgres, and Tailwind v4. Inspired by Marin Kitagawa.
+            Built with Next.js, Neon Postgres, and Tailwind v4.
           </p>
         </div>
 
@@ -34,7 +34,7 @@ export default function Footer() {
             <Briefcase className="h-5 w-5" />
           </a>
           <a
-            href="mailto:ical@icaluwu.site"
+            href="mailto:rizdian31@gmail.com"
             className="p-2 border-2 border-foreground bg-background hover:bg-accent rounded-md transition-colors"
             title="Email"
           >

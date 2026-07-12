@@ -11,7 +11,7 @@ async function run() {
   const sql = neon(process.env.DATABASE_URL!);
   const db = drizzle(sql, { schema });
 
-  const email = process.env.ADMIN_EMAIL || "ical@icaluwu.site";
+  const email = process.env.ADMIN_EMAIL || "rizdian31@gmail.com";
   const password = process.env.ADMIN_PASSWORD || "supersecurepassword123";
 
   const passwordHash = await bcrypt.hash(password, 10);

@@ -74,7 +74,7 @@ export default function AboutPage() {
       {/* Section Quick Stats/Highlights */}
       <section className="grid grid-cols-2 md:grid-cols-4 gap-6 pt-6">
         <div className="neo-card p-6 flex flex-col items-center justify-center text-center gap-1">
-          <span className="text-3xl font-heading font-black text-primary">3+</span>
+          <span className="text-3xl font-heading font-black text-primary">1+</span>
           <span className="text-xs font-bold uppercase tracking-wider text-foreground/60">Years Coding</span>
         </div>
         <div className="neo-card p-6 flex flex-col items-center justify-center text-center gap-1">

@@ -73,7 +73,7 @@ export default function LoginPage() {
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   className="neo-input w-full pl-10"
-                  placeholder="admin@icaluwu.site"
+                  placeholder="rizdian31@gmail.com"
                 />
               </div>
             </div>

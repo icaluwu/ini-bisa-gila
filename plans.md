@@ -4,7 +4,7 @@
 **Stack:** Next.js 16 + Vercel + Neon Postgres
 **Domain:** icaluwu.site
 **Repo:** GitHub Private
-**Tema Desain:** Bright, tema visual terinspirasi Kitagawa Marin (My Dress-Up Darling) — dibuat **maskulin**, bukan feminim
+**Tema Desain:** Bright — dibuat **maskulin**, bukan feminim
 
 ---
 
@@ -39,37 +39,37 @@ Website portfolio pribadi dengan:
 
 ---
 
-## 3. Desain System (Tema "Kitagawa Marin" — versi Maskulin)
+## 3. Desain System (Tema Bright — versi Maskulin)
 
-Karena kamu cowok dan gak mau kesan feminim, ambil **esensi karakter Marin** (energik, bold, penuh warna cerah, passion terhadap hobi/craft) tapi diterjemahkan ke bahasa desain yang maskulin:
+Ambil esensi visual yang energik, bold, penuh warna cerah, tapi diterjemahkan ke bahasa desain yang maskulin:
 
 ### 3.1 Palet Warna
-Base terang, aksen warna dari signature Marin (pink-orange hair, biru mata) tapi didominasi warna kontras kuat + neutral gelap agar tetap terasa "cowok":
+Base terang, aksen warna cerah tapi didominasi warna kontras kuat + neutral gelap agar tetap terasa "cowok":
 
 ```
 --background: #FAFAF7        /* off-white, bright */
 --foreground: #1A1A1D        /* hampir hitam, teks utama */
---primary: #FF5A36           /* oranye-merah terang (dari gradasi rambut Marin), dominan CTA */
---secondary: #2E86FF          /* biru elektrik (mata Marin), aksen link/hover */
+--primary: #FF5A36           /* oranye-merah terang, dominan CTA */
+--secondary: #2E86FF          /* biru elektrik, aksen link/hover */
 --accent: #FFC93C            /* kuning cerah, highlight/badge */
 --muted: #E8E6DF              /* abu hangat untuk card background */
 --border: #D8D5CC
 ```
-Prinsip: warna cerah dipakai sebagai **aksen tajam** (button, badge, garis underline, ikon), bukan sebagai warna dominan penuh layar — supaya tetap terlihat clean & professional, bukan playful/kawaii.
+Prinsip: warna cerah dipakai sebagai **aksen tajam** (button, badge, garis underline, ikon), bukan sebagai warna dominan penuh layar — supaya tetap terlihat clean & professional.
 
 ### 3.2 Tipografi
-- Heading: **Space Grotesk** atau **Clash Display** — bold, modern, sedikit "geometric" (kesan craft/precision seperti hobi cosplay Marin yang detail)
+- Heading: **Space Grotesk** atau **Clash Display** — bold, modern, sedikit "geometric"
 - Body: **Inter** atau **Geist Sans** — clean, sangat readable
 - Monospace (untuk code snippet blog): **JetBrains Mono**
 
 ### 3.3 Elemen Visual
-- Hero section: foto/ilustrasi custom (bukan fanart berlisensi — pakai gaya "line-art energik" abstrak terinspirasi motion garis cosplay/kain, dibuat sendiri via AI image gen atau vector custom, hindari reproduksi karakter berhak cipta langsung)
+- Hero section: foto/ilustrasi custom (pakai gaya "line-art energik" abstrak, dibuat sendiri via AI image gen atau vector custom)
 - Card dengan **border tajam 2px + shadow offset** (gaya neo-brutalist ringan) → kesan bold, bukan soft/rounded penuh
 - Radius sedang (8–12px), bukan full-rounded (biar gak kesan "cute")
 - Micro-interaction: hover scale + shift warna primary saat hover card/button
-- Grain/noise texture halus di background section tertentu → nuansa "craft/handmade" (seperti proses jahit kostum) tapi subtle
+- Grain/noise texture halus di background section tertentu → nuansa "craft/handmade" tapi subtle
 
-> ⚠️ Catatan penting: Jangan gunakan gambar/asset karakter Marin atau screenshot anime secara langsung di production (hak cipta). Gunakan sebagai **mood board / inspirasi warna & vibe saja**. Untuk gambar hero, pakai foto pribadi, ilustrasi custom, atau abstract graphic yang terinspirasi dari palette & energi karakter tsb.
+> ⚠️ Catatan penting: Untuk gambar hero, pakai foto pribadi, ilustrasi custom, atau abstract graphic yang terinspirasi dari palette & energi modern.
 
 ### 3.4 Referensi Layout
 - Navbar sticky, minimal, dengan CTA "Hire Me" / "Contact" pakai warna primary
