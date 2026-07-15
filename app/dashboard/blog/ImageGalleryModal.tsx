@@ -16,9 +16,14 @@ interface ImageGalleryModalProps {
   isOpen: boolean;
   onClose: () => void;
   onSelectImage: (url: string, title: string) => void;
+  /** 
+   * "insert" (default) — inserts an <img> tag into the blog content editor.
+   * "select" — selects the image URL for a cover/logo/image field. 
+   */
+  mode?: "insert" | "select";
 }
 
-export default function ImageGalleryModal({ isOpen, onClose, onSelectImage }: ImageGalleryModalProps) {
+export default function ImageGalleryModal({ isOpen, onClose, onSelectImage, mode = "insert" }: ImageGalleryModalProps) {
   const [images, setImages] = useState<GalleryImage[]>([]);
   const [loading, setLoading] = useState(false);
   const [uploadError, setUploadError] = useState<string | null>(null);
@@ -50,50 +55,49 @@ export default function ImageGalleryModal({ isOpen, onClose, onSelectImage }: Im
 
     setUploadError(null);
 
-    // 1. Validate file size (max 5MB)
-    const maxSize = 5 * 1024 * 1024;
-    if (file.size > maxSize) {
-      setUploadError("Ukuran file terlalu besar! Maksimal ukuran file adalah 5MB.");
+    // Validate type
+    const allowedTypes = ["image/png", "image/jpeg", "image/jpg"];
+    if (!allowedTypes.includes(file.type)) {
+      setUploadError("Tipe file tidak didukung. Hanya PNG, JPEG, dan JPG yang diterima.");
+      e.target.value = "";
       return;
     }
 
-    // 2. Validate aspect ratio (16:9)
-    const reader = new FileReader();
-    reader.onload = (event) => {
-      const img = new Image();
-      img.onload = () => {
-        const width = img.width;
-        const height = img.height;
-        const ratio = width / height;
-        const expectedRatio = 16 / 9;
+    // Validate size (max 5MB)
+    const maxSize = 5 * 1024 * 1024;
+    if (file.size > maxSize) {
+      setUploadError("Ukuran file terlalu besar! Maksimal ukuran file adalah 5MB.");
+      e.target.value = "";
+      return;
+    }
 
-        // Tolerance of 0.05 to allow minor rounding issues
-        if (Math.abs(ratio - expectedRatio) > 0.05) {
-          setUploadError(`Rasio gambar harus 16:9 (contoh: 1920x1080, 1280x720). Rasio gambar Anda saat ini: ${(ratio).toFixed(2)}:1.`);
+    startTransition(async () => {
+      try {
+        const formData = new FormData();
+        formData.append("file", file);
+
+        const res = await fetch("/api/upload", {
+          method: "POST",
+          body: formData,
+        });
+
+        if (!res.ok) {
+          const body = await res.json();
+          setUploadError(body.error || "Gagal mengunggah gambar.");
           return;
         }
 
-        // Uploading
-        const base64Url = event.target?.result as string;
-        const title = file.name.replace(/\.[^/.]+$/, ""); // default title is file name without ext
+        const { url } = await res.json();
+        const title = file.name.replace(/\.[^/.]+$/, "");
 
-        startTransition(async () => {
-          try {
-            await addGalleryImage({
-              url: base64Url,
-              title: title,
-              fileSize: file.size,
-            });
-            fetchImages();
-          } catch (err) {
-            setUploadError("Gagal mengunggah gambar ke database.");
-            console.error(err);
-          }
-        });
-      };
-      img.src = event.target?.result as string;
-    };
-    reader.readAsDataURL(file);
+        await addGalleryImage({ url, title, fileSize: file.size });
+        fetchImages();
+        e.target.value = "";
+      } catch (err) {
+        setUploadError("Gagal mengunggah gambar ke server.");
+        console.error(err);
+      }
+    });
   };
 
   const handleDelete = async (id: number) => {
@@ -135,6 +139,8 @@ export default function ImageGalleryModal({ isOpen, onClose, onSelectImage }: Im
 
   if (!isOpen) return null;
 
+  const actionLabel = mode === "select" ? "Pilih" : "Sisipkan";
+
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
       <div className="neo-card w-full max-w-4xl bg-background p-6 flex flex-col gap-6 relative max-h-[90vh] shadow-[8px_8px_0px_0px_rgba(26,26,29,1)]">
@@ -142,7 +148,7 @@ export default function ImageGalleryModal({ isOpen, onClose, onSelectImage }: Im
         <div className="flex items-center justify-between border-b-2 border-foreground pb-4">
           <div className="flex items-center gap-2">
             <ImageIcon className="h-6 w-6 text-primary" />
-            <h3 className="text-2xl font-heading font-black uppercase">Galeri Gambar Blog</h3>
+            <h3 className="text-2xl font-heading font-black uppercase">Galeri Gambar</h3>
           </div>
           <button
             onClick={onClose}
@@ -156,10 +162,10 @@ export default function ImageGalleryModal({ isOpen, onClose, onSelectImage }: Im
         <div className="border-4 border-dashed border-foreground/30 hover:border-foreground bg-accent/5 p-6 rounded-xl flex flex-col items-center justify-center gap-3 transition-colors relative">
           <input
             type="file"
-            accept="image/*"
+            accept=".png,.jpg,.jpeg,image/png,image/jpeg"
             onChange={handleFileUpload}
             disabled={isPending}
-            className="absolute inset-0 opacity-0 cursor-pointer"
+            className="absolute inset-0 opacity-0 cursor-pointer disabled:cursor-not-allowed"
           />
           {isPending ? (
             <div className="flex flex-col items-center gap-2">
@@ -172,7 +178,7 @@ export default function ImageGalleryModal({ isOpen, onClose, onSelectImage }: Im
               <div className="text-center">
                 <p className="text-base font-bold">Pilih berkas gambar untuk diunggah</p>
                 <p className="text-xs text-foreground/60 font-semibold mt-1">
-                  Maksimal 5MB • Wajib berukuran rasio 16:9 (contoh: 1920x1080)
+                  PNG, JPEG, JPG • Maksimal 5MB
                 </p>
               </div>
             </>
@@ -212,6 +218,7 @@ export default function ImageGalleryModal({ isOpen, onClose, onSelectImage }: Im
                     onClick={() => onSelectImage(img.url, img.title)}
                     className="relative aspect-video bg-muted border-b-2 border-foreground cursor-pointer overflow-hidden group-hover:opacity-95 transition-opacity"
                   >
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
                       src={img.url}
                       alt={img.title}
@@ -219,7 +226,7 @@ export default function ImageGalleryModal({ isOpen, onClose, onSelectImage }: Im
                     />
                     <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 flex items-center justify-center transition-opacity">
                       <span className="bg-background text-foreground text-xs font-black uppercase py-1.5 px-3 border-2 border-foreground rounded shadow-[2px_2px_0px_0px_rgba(0,0,0,1)]">
-                        Pilih Gambar
+                        {actionLabel}
                       </span>
                     </div>
                   </div>
@@ -271,7 +278,7 @@ export default function ImageGalleryModal({ isOpen, onClose, onSelectImage }: Im
                         onClick={() => onSelectImage(img.url, img.title)}
                         className="neo-btn-secondary text-[10px] py-1 px-2.5 font-bold"
                       >
-                        Sisipkan
+                        {actionLabel}
                       </button>
                       <button
                         onClick={() => handleDelete(img.id)}

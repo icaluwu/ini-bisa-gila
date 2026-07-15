@@ -3,7 +3,8 @@
 import React, { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { addCertificate, editCertificate } from "./actions";
-import { Edit3, X } from "lucide-react";
+import { Edit3, X, Image as ImageIcon } from "lucide-react";
+import ImageGalleryModal from "../blog/ImageGalleryModal";
 
 interface CertificateFormProps {
   editMode?: boolean;
@@ -23,6 +24,7 @@ export default function CertificateForm({ editMode = false, initialData }: Certi
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
   const [isOpen, setIsOpen] = useState(false);
+  const [isImageGalleryOpen, setIsImageGalleryOpen] = useState(false);
 
   const formatDate = (dateValue?: string | Date | null) => {
     if (!dateValue) return "";
@@ -117,14 +119,42 @@ export default function CertificateForm({ editMode = false, initialData }: Certi
         />
       </div>
 
-      <div className="flex flex-col gap-1">
-        <label className="text-xs font-bold uppercase">Image URL (optional)</label>
+      <div className="flex flex-col gap-1.5">
+        <div className="flex items-center justify-between">
+          <label className="text-xs font-bold uppercase">Image URL (optional)</label>
+          <button
+            type="button"
+            onClick={() => setIsImageGalleryOpen(true)}
+            className="px-2.5 py-1 text-xs font-bold border-2 border-foreground rounded flex items-center gap-1 transition-all bg-background hover:bg-muted"
+          >
+            <ImageIcon className="h-3 w-3" />
+            <span>Pilih dari Galeri</span>
+          </button>
+        </div>
+        {formData.imageUrl && (
+          <div className="relative rounded-lg overflow-hidden border-2 border-foreground aspect-video bg-muted">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={formData.imageUrl}
+              alt="Certificate image preview"
+              className="object-cover w-full h-full"
+            />
+            <button
+              type="button"
+              onClick={() => setFormData({ ...formData, imageUrl: "" })}
+              className="absolute top-1.5 right-1.5 p-1 bg-background/80 border-2 border-foreground rounded hover:bg-background transition-all"
+              title="Hapus gambar"
+            >
+              <X className="h-3 w-3" />
+            </button>
+          </div>
+        )}
         <input
           type="text"
           value={formData.imageUrl}
           onChange={(e) => setFormData({ ...formData, imageUrl: e.target.value })}
-          className="neo-input"
-          placeholder="https://example.com/certificate-image.jpg"
+          className="neo-input text-xs"
+          placeholder="/uploads/cert-image.jpg atau URL eksternal"
         />
       </div>
 
@@ -156,6 +186,16 @@ export default function CertificateForm({ editMode = false, initialData }: Certi
       >
         <span>{isPending ? "Saving..." : editMode ? "Save Changes" : "Create Certificate"}</span>
       </button>
+
+      <ImageGalleryModal
+        isOpen={isImageGalleryOpen}
+        onClose={() => setIsImageGalleryOpen(false)}
+        onSelectImage={(url) => {
+          setFormData({ ...formData, imageUrl: url });
+          setIsImageGalleryOpen(false);
+        }}
+        mode="select"
+      />
     </form>
   );
 

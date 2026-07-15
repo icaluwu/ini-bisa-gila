@@ -29,6 +29,7 @@ export const experiences = pgTable("experiences", {
   isCurrent: boolean("is_current").default(false),
   description: text("description"),
   techStack: text("tech_stack"),
+  logoUrl: text("logo_url"),
   order: integer("order").default(0),
   createdAt: timestamp("created_at", { mode: "date" }).defaultNow(),
   updatedAt: timestamp("updated_at", { mode: "date" }).defaultNow(),

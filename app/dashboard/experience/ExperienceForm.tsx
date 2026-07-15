@@ -3,7 +3,8 @@
 import React, { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { addExperience, editExperience } from "./actions";
-import { Plus, Edit3, X } from "lucide-react";
+import { Plus, Edit3, X, Image as ImageIcon } from "lucide-react";
+import ImageGalleryModal from "../blog/ImageGalleryModal";
 
 interface ExperienceFormProps {
   editMode?: boolean;
@@ -16,6 +17,7 @@ interface ExperienceFormProps {
     isCurrent: boolean | null;
     description?: string | null;
     techStack?: string | null;
+    logoUrl?: string | null;
     order: number | null;
   };
 }
@@ -24,6 +26,7 @@ export default function ExperienceForm({ editMode = false, initialData }: Experi
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
   const [isOpen, setIsOpen] = useState(false); // Used in edit mode to toggle modal/popup
+  const [isLogoGalleryOpen, setIsLogoGalleryOpen] = useState(false);
 
   // Format date helper (YYYY-MM-DD)
   const formatDate = (dateValue?: string | Date | null) => {
@@ -41,6 +44,7 @@ export default function ExperienceForm({ editMode = false, initialData }: Experi
     isCurrent: initialData?.isCurrent || false,
     description: initialData?.description || "",
     techStack: initialData?.techStack || "",
+    logoUrl: initialData?.logoUrl || "",
     order: initialData?.order || 0,
   });
 
@@ -63,6 +67,7 @@ export default function ExperienceForm({ editMode = false, initialData }: Experi
             isCurrent: false,
             description: "",
             techStack: "",
+            logoUrl: "",
             order: 0,
           });
         }
@@ -159,6 +164,46 @@ export default function ExperienceForm({ editMode = false, initialData }: Experi
         />
       </div>
 
+      {/* Company Logo */}
+      <div className="flex flex-col gap-1.5">
+        <div className="flex items-center justify-between">
+          <label className="text-xs font-bold uppercase">Company Logo (optional)</label>
+          <button
+            type="button"
+            onClick={() => setIsLogoGalleryOpen(true)}
+            className="px-2.5 py-1 text-xs font-bold border-2 border-foreground rounded flex items-center gap-1 transition-all bg-background hover:bg-muted"
+          >
+            <ImageIcon className="h-3 w-3" />
+            <span>Pilih dari Galeri</span>
+          </button>
+        </div>
+        {formData.logoUrl && (
+          <div className="relative rounded-lg overflow-hidden border-2 border-foreground aspect-video bg-muted">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={formData.logoUrl}
+              alt="Company logo preview"
+              className="object-contain w-full h-full p-4"
+            />
+            <button
+              type="button"
+              onClick={() => setFormData({ ...formData, logoUrl: "" })}
+              className="absolute top-1.5 right-1.5 p-1 bg-background/80 border-2 border-foreground rounded hover:bg-background transition-all"
+              title="Hapus logo"
+            >
+              <X className="h-3 w-3" />
+            </button>
+          </div>
+        )}
+        <input
+          type="text"
+          value={formData.logoUrl}
+          onChange={(e) => setFormData({ ...formData, logoUrl: e.target.value })}
+          className="neo-input text-xs"
+          placeholder="/uploads/company-logo.png atau URL eksternal"
+        />
+      </div>
+
       <div className="flex flex-col gap-1">
         <label className="text-xs font-bold uppercase">Display Order</label>
         <input
@@ -176,6 +221,16 @@ export default function ExperienceForm({ editMode = false, initialData }: Experi
       >
         <span>{isPending ? "Saving..." : editMode ? "Save Changes" : "Create Experience"}</span>
       </button>
+
+      <ImageGalleryModal
+        isOpen={isLogoGalleryOpen}
+        onClose={() => setIsLogoGalleryOpen(false)}
+        onSelectImage={(url) => {
+          setFormData({ ...formData, logoUrl: url });
+          setIsLogoGalleryOpen(false);
+        }}
+        mode="select"
+      />
     </form>
   );
 

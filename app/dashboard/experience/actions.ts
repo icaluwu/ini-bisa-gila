@@ -13,6 +13,7 @@ export async function addExperience(formData: {
   isCurrent: boolean;
   description?: string;
   techStack?: string;
+  logoUrl?: string;
   order: number;
 }) {
   await db.insert(experiences).values({
@@ -23,6 +24,7 @@ export async function addExperience(formData: {
     isCurrent: formData.isCurrent,
     description: formData.description || null,
     techStack: formData.techStack || null,
+    logoUrl: formData.logoUrl || null,
     order: formData.order,
   });
 
@@ -40,6 +42,7 @@ export async function editExperience(
     isCurrent: boolean;
     description?: string;
     techStack?: string;
+    logoUrl?: string;
     order: number;
   }
 ) {
@@ -53,6 +56,7 @@ export async function editExperience(
       isCurrent: formData.isCurrent,
       description: formData.description || null,
       techStack: formData.techStack || null,
+      logoUrl: formData.logoUrl || null,
       order: formData.order,
       updatedAt: new Date(),
     })

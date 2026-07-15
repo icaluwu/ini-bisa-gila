@@ -3,7 +3,7 @@
 import React, { useState, useTransition, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { addBlogPost, editBlogPost } from "./actions";
-import { ArrowLeft, Save, Eye, Edit, Image as ImageIcon } from "lucide-react";
+import { ArrowLeft, Save, Eye, Edit, Image as ImageIcon, X } from "lucide-react";
 import Link from "next/link";
 import ImageGalleryModal from "./ImageGalleryModal";
 
@@ -27,6 +27,7 @@ export default function BlogForm({ editMode = false, initialData }: BlogFormProp
   const [isPending, startTransition] = useTransition();
   const [activeTab, setActiveTab] = useState<"edit" | "preview">("edit");
   const [isGalleryOpen, setIsGalleryOpen] = useState(false);
+  const [isCoverGalleryOpen, setIsCoverGalleryOpen] = useState(false);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
 
   const [formData, setFormData] = useState({
@@ -60,6 +61,11 @@ export default function BlogForm({ editMode = false, initialData }: BlogFormProp
       textarea.focus();
       textarea.selectionStart = textarea.selectionEnd = startPos + imgTag.length;
     }, 0);
+  };
+
+  const handleSelectCoverImage = (url: string) => {
+    setFormData({ ...formData, coverImageUrl: url });
+    setIsCoverGalleryOpen(false);
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -186,14 +192,42 @@ export default function BlogForm({ editMode = false, initialData }: BlogFormProp
               </label>
             </div>
 
-            <div className="flex flex-col gap-1">
-              <label className="text-xs font-bold uppercase">Cover Image URL</label>
+            <div className="flex flex-col gap-1.5">
+              <div className="flex items-center justify-between">
+                <label className="text-xs font-bold uppercase">Cover Image</label>
+                <button
+                  type="button"
+                  onClick={() => setIsCoverGalleryOpen(true)}
+                  className="px-2.5 py-1 text-xs font-bold border-2 border-foreground rounded flex items-center gap-1 transition-all bg-background hover:bg-muted"
+                >
+                  <ImageIcon className="h-3 w-3" />
+                  <span>Pilih dari Galeri</span>
+                </button>
+              </div>
+              {formData.coverImageUrl && (
+                <div className="relative rounded-lg overflow-hidden border-2 border-foreground aspect-video bg-muted">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={formData.coverImageUrl}
+                    alt="Cover preview"
+                    className="object-cover w-full h-full"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setFormData({ ...formData, coverImageUrl: "" })}
+                    className="absolute top-1.5 right-1.5 p-1 bg-background/80 border-2 border-foreground rounded hover:bg-background transition-all"
+                    title="Hapus cover image"
+                  >
+                    <X className="h-3 w-3" />
+                  </button>
+                </div>
+              )}
               <input
                 type="text"
                 value={formData.coverImageUrl}
                 onChange={(e) => setFormData({ ...formData, coverImageUrl: e.target.value })}
-                className="neo-input"
-                placeholder="https://example.com/cover.jpg"
+                className="neo-input text-xs"
+                placeholder="/uploads/cover.jpg atau URL eksternal"
               />
             </div>
 
@@ -261,6 +295,14 @@ export default function BlogForm({ editMode = false, initialData }: BlogFormProp
         isOpen={isGalleryOpen}
         onClose={() => setIsGalleryOpen(false)}
         onSelectImage={handleSelectImage}
+        mode="insert"
+      />
+
+      <ImageGalleryModal
+        isOpen={isCoverGalleryOpen}
+        onClose={() => setIsCoverGalleryOpen(false)}
+        onSelectImage={(url) => handleSelectCoverImage(url)}
+        mode="select"
       />
     </div>
   );
