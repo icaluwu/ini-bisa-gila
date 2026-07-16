@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import path from "path";
 import fs from "fs/promises";
+import { put } from "@vercel/blob";
 
 const ALLOWED_TYPES = ["image/png", "image/jpeg", "image/jpg"];
 const MAX_SIZE = 5 * 1024 * 1024; // 5MB
@@ -49,16 +50,25 @@ export async function POST(req: NextRequest) {
     const timestamp = Date.now();
     const safeFilename = `${baseName}-${timestamp}${ext}`;
 
-    // Write to public/uploads/
-    const uploadDir = path.join(process.cwd(), "public", "uploads");
-    await fs.mkdir(uploadDir, { recursive: true });
-    
-    const filePath = path.join(uploadDir, safeFilename);
-    const buffer = Buffer.from(await file.arrayBuffer());
-    await fs.writeFile(filePath, buffer);
+    // Determine upload method: Vercel Blob vs Local Filesystem fallback
+    if (process.env.BLOB_READ_WRITE_TOKEN) {
+      // Upload to Vercel Blob
+      const blob = await put(safeFilename, file, {
+        access: "public",
+      });
+      return NextResponse.json({ url: blob.url, filename: safeFilename });
+    } else {
+      // Fallback to local filesystem upload
+      const uploadDir = path.join(process.cwd(), "public", "uploads");
+      await fs.mkdir(uploadDir, { recursive: true });
+      
+      const filePath = path.join(uploadDir, safeFilename);
+      const buffer = Buffer.from(await file.arrayBuffer());
+      await fs.writeFile(filePath, buffer);
 
-    const url = `/uploads/${safeFilename}`;
-    return NextResponse.json({ url, filename: safeFilename });
+      const url = `/uploads/${safeFilename}`;
+      return NextResponse.json({ url, filename: safeFilename });
+    }
   } catch (error: any) {
     console.error("Upload error details:", error);
     return NextResponse.json(

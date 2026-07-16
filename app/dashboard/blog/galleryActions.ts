@@ -6,6 +6,7 @@ import { eq, desc } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import path from "path";
 import fs from "fs/promises";
+import { del } from "@vercel/blob";
 
 export async function getGalleryImages() {
   try {
@@ -65,15 +66,24 @@ export async function deleteGalleryImage(id: number) {
     // Delete from database
     await db.delete(galleryImages).where(eq(galleryImages.id, id));
 
-    // Delete physical file if it's a local upload (starts with /uploads/)
-    if (img?.url && img.url.startsWith("/uploads/")) {
-      const filename = path.basename(img.url);
-      const filePath = path.join(process.cwd(), "public", "uploads", filename);
-      try {
-        await fs.unlink(filePath);
-      } catch {
-        // File may not exist (e.g. old base64 records), ignore silently
-        console.warn(`Could not delete file: ${filePath}`);
+    if (img?.url) {
+      if (img.url.startsWith("/uploads/")) {
+        // Delete local physical file if it's a local upload
+        const filename = path.basename(img.url);
+        const filePath = path.join(process.cwd(), "public", "uploads", filename);
+        try {
+          await fs.unlink(filePath);
+        } catch {
+          // File may not exist (e.g. old base64 records), ignore silently
+          console.warn(`Could not delete file: ${filePath}`);
+        }
+      } else if (process.env.BLOB_READ_WRITE_TOKEN) {
+        // Delete from Vercel Blob if token is available
+        try {
+          await del(img.url);
+        } catch (err) {
+          console.error("Failed to delete blob from Vercel:", err);
+        }
       }
     }
 
