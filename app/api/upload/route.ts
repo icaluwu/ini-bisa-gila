@@ -51,14 +51,29 @@ export async function POST(req: NextRequest) {
     const safeFilename = `${baseName}-${timestamp}${ext}`;
 
     // Determine upload method: Vercel Blob vs Local Filesystem fallback
-    if (process.env.BLOB_READ_WRITE_TOKEN) {
+    const isVercel = !!process.env.VERCEL;
+
+    if (isVercel) {
+      if (!process.env.BLOB_READ_WRITE_TOKEN) {
+        return NextResponse.json(
+          { error: "Vercel Blob Storage belum dikonfigurasi di Vercel Dashboard. Silakan hubungkan Storage Blob ke project Vercel Anda." },
+          { status: 500 }
+        );
+      }
       // Upload to Vercel Blob
       const blob = await put(safeFilename, file, {
         access: "public",
       });
       return NextResponse.json({ url: blob.url, filename: safeFilename });
     } else {
-      // Fallback to local filesystem upload
+      // Fallback to local filesystem upload (or Vercel Blob if token is set locally)
+      if (process.env.BLOB_READ_WRITE_TOKEN) {
+        const blob = await put(safeFilename, file, {
+          access: "public",
+        });
+        return NextResponse.json({ url: blob.url, filename: safeFilename });
+      }
+
       const uploadDir = path.join(process.cwd(), "public", "uploads");
       await fs.mkdir(uploadDir, { recursive: true });
       
