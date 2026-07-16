@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import Image from "next/image";
 import Link from "next/link";
 import { Calendar, ArrowLeft, Tag } from "lucide-react";
+import { marked } from "marked";
 
 export const revalidate = 3600; // Cache for 1 hour
 
@@ -107,7 +108,7 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
       {/* Blog Content */}
       <div 
         className="prose prose-lg max-w-none prose-headings:font-heading prose-headings:font-black prose-a:text-secondary prose-strong:text-foreground/90 font-medium leading-relaxed pt-4 border-t border-foreground/10"
-        dangerouslySetInnerHTML={{ __html: post.content }}
+        dangerouslySetInnerHTML={{ __html: post.content ? (marked.parse(post.content, { breaks: true }) as string) : "" }}
       />
     </article>
   );

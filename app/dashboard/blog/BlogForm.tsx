@@ -6,6 +6,7 @@ import { addBlogPost, editBlogPost } from "./actions";
 import { ArrowLeft, Save, Eye, Edit, Image as ImageIcon, X } from "lucide-react";
 import Link from "next/link";
 import ImageGalleryModal from "./ImageGalleryModal";
+import { marked } from "marked";
 
 interface BlogFormProps {
   editMode?: boolean;
@@ -167,7 +168,11 @@ export default function BlogForm({ editMode = false, initialData }: BlogFormProp
               <div className="neo-card p-6 bg-background min-h-[400px] max-h-[600px] overflow-y-auto">
                 <div
                   className="prose prose-lg max-w-none prose-headings:font-heading prose-headings:font-black prose-a:text-secondary prose-strong:text-foreground/90 font-medium"
-                  dangerouslySetInnerHTML={{ __html: formData.content || "<p className='text-foreground/50'>Nothing to preview yet.</p>" }}
+                  dangerouslySetInnerHTML={{
+                    __html: formData.content
+                      ? (marked.parse(formData.content, { breaks: true }) as string)
+                      : "<p class='text-foreground/50'>Nothing to preview yet.</p>"
+                  }}
                 />
               </div>
             )}
