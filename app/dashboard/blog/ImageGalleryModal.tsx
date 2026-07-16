@@ -81,20 +81,26 @@ export default function ImageGalleryModal({ isOpen, onClose, onSelectImage, mode
           body: formData,
         });
 
+        let body;
+        try {
+          body = await res.json();
+        } catch {
+          throw new Error("Respon server tidak valid (bukan JSON).");
+        }
+
         if (!res.ok) {
-          const body = await res.json();
           setUploadError(body.error || "Gagal mengunggah gambar.");
           return;
         }
 
-        const { url } = await res.json();
+        const { url } = body;
         const title = file.name.replace(/\.[^/.]+$/, "");
 
         await addGalleryImage({ url, title, fileSize: file.size });
         fetchImages();
         e.target.value = "";
-      } catch (err) {
-        setUploadError("Gagal mengunggah gambar ke server.");
+      } catch (err: any) {
+        setUploadError(err.message || "Gagal mengunggah gambar ke server.");
         console.error(err);
       }
     });
