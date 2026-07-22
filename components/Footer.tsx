@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { GitBranch, Briefcase, Mail } from "lucide-react";
 
 export default function Footer() {
@@ -19,7 +18,7 @@ export default function Footer() {
             href="https://github.com/icaluwu"
             target="_blank"
             rel="noopener noreferrer"
-            className="p-2 border-2 border-foreground bg-background hover:bg-accent rounded-md transition-colors"
+            className="motion-icon p-2 border-2 border-foreground bg-background hover:bg-accent rounded-md transition-colors"
             title="GitHub"
           >
             <GitBranch className="h-5 w-5" />
@@ -28,14 +27,14 @@ export default function Footer() {
             href="https://linkedin.com/in/icaluwu"
             target="_blank"
             rel="noopener noreferrer"
-            className="p-2 border-2 border-foreground bg-background hover:bg-accent rounded-md transition-colors"
+            className="motion-icon p-2 border-2 border-foreground bg-background hover:bg-accent rounded-md transition-colors"
             title="LinkedIn"
           >
             <Briefcase className="h-5 w-5" />
           </a>
           <a
             href="mailto:rizdian31@gmail.com"
-            className="p-2 border-2 border-foreground bg-background hover:bg-accent rounded-md transition-colors"
+            className="motion-icon p-2 border-2 border-foreground bg-background hover:bg-accent rounded-md transition-colors"
             title="Email"
           >
             <Mail className="h-5 w-5" />

@@ -1,9 +1,11 @@
 "use server";
 
-import { db } from "@/db";
+import { getDb } from "@/db";
 import { experiences } from "@/db/schema";
 import { eq } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
+import { requireAdmin } from "@/lib/auth";
+import { experienceInputSchema, idSchema, parseInput } from "@/lib/validation";
 
 export async function addExperience(formData: {
   role: string;
@@ -16,16 +18,20 @@ export async function addExperience(formData: {
   logoUrl?: string;
   order: number;
 }) {
+  await requireAdmin();
+  const db = getDb();
+  const input = parseInput(experienceInputSchema, formData);
+
   await db.insert(experiences).values({
-    role: formData.role,
-    company: formData.company,
-    startDate: new Date(formData.startDate),
-    endDate: formData.endDate && !formData.isCurrent ? new Date(formData.endDate) : null,
-    isCurrent: formData.isCurrent,
-    description: formData.description || null,
-    techStack: formData.techStack || null,
-    logoUrl: formData.logoUrl || null,
-    order: formData.order,
+    role: input.role,
+    company: input.company,
+    startDate: new Date(input.startDate),
+    endDate: input.endDate && !input.isCurrent ? new Date(input.endDate) : null,
+    isCurrent: input.isCurrent,
+    description: input.description || null,
+    techStack: input.techStack || null,
+    logoUrl: input.logoUrl || null,
+    order: input.order,
   });
 
   revalidatePath("/");
@@ -46,28 +52,36 @@ export async function editExperience(
     order: number;
   }
 ) {
+  await requireAdmin();
+  const db = getDb();
+  const experienceId = parseInput(idSchema, id);
+  const input = parseInput(experienceInputSchema, formData);
+
   await db
     .update(experiences)
     .set({
-      role: formData.role,
-      company: formData.company,
-      startDate: new Date(formData.startDate),
-      endDate: formData.endDate && !formData.isCurrent ? new Date(formData.endDate) : null,
-      isCurrent: formData.isCurrent,
-      description: formData.description || null,
-      techStack: formData.techStack || null,
-      logoUrl: formData.logoUrl || null,
-      order: formData.order,
+      role: input.role,
+      company: input.company,
+      startDate: new Date(input.startDate),
+      endDate: input.endDate && !input.isCurrent ? new Date(input.endDate) : null,
+      isCurrent: input.isCurrent,
+      description: input.description || null,
+      techStack: input.techStack || null,
+      logoUrl: input.logoUrl || null,
+      order: input.order,
       updatedAt: new Date(),
     })
-    .where(eq(experiences.id, id));
+    .where(eq(experiences.id, experienceId));
 
   revalidatePath("/");
   revalidatePath("/experience");
 }
 
 export async function deleteExperience(id: number) {
-  await db.delete(experiences).where(eq(experiences.id, id));
+  await requireAdmin();
+  const db = getDb();
+  const experienceId = parseInput(idSchema, id);
+  await db.delete(experiences).where(eq(experiences.id, experienceId));
   revalidatePath("/");
   revalidatePath("/experience");
 }

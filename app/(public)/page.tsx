@@ -1,13 +1,14 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, Code, Cpu, Award, BookOpen, ExternalLink } from "lucide-react";
-import { db } from "@/db";
+import { ArrowRight, Code, Cpu, Award, ExternalLink } from "lucide-react";
+import { getDb } from "@/db";
 import { experiences, certificates, blogPosts } from "@/db/schema";
 import { desc, eq } from "drizzle-orm";
 
 export const revalidate = 60; // ISR validation interval
 
 export default async function Home() {
+  const db = getDb();
   // Fetch latest items for homepage preview
   const latestExperiences = await db.select().from(experiences).orderBy(desc(experiences.startDate)).limit(2);
   const latestCertificates = await db.select().from(certificates).orderBy(desc(certificates.issueDate)).limit(3);
@@ -16,18 +17,21 @@ export default async function Home() {
   return (
     <div className="flex flex-col gap-16 py-12 px-4 md:px-8 max-w-6xl mx-auto">
       {/* Hero Section */}
-      <section className="grid grid-cols-1 md:grid-cols-12 gap-8 items-center pt-8">
+      <section className="relative isolate grid grid-cols-1 md:grid-cols-12 gap-8 items-center pt-8">
+        <div className="neo-doodle neo-doodle-circle" data-motion-shape aria-hidden="true" />
+        <div className="neo-doodle neo-doodle-square" data-motion-shape aria-hidden="true" />
+        <div className="neo-doodle neo-doodle-plus" data-motion-shape aria-hidden="true">+</div>
         <div className="md:col-span-7 flex flex-col gap-6">
-          <div className="inline-flex self-start bg-accent border-2 border-foreground px-3 py-1 font-bold text-xs uppercase tracking-wider rounded-full shadow-[2px_2px_0px_0px_rgba(0,0,0,1)]">
+          <div data-motion="hero" className="inline-flex self-start bg-accent border-2 border-foreground px-3 py-1 font-bold text-xs uppercase tracking-wider rounded-full shadow-[2px_2px_0px_0px_rgba(0,0,0,1)]">
             🚀 Open to Work
           </div>
-          <h1 className="text-4xl md:text-6xl font-heading font-black tracking-tight leading-none">
+          <h1 data-motion="hero" className="text-4xl md:text-6xl font-heading font-black tracking-tight leading-none">
             HEY, I&apos;M <span className="text-primary underline decoration-wavy decoration-foreground underline-offset-4">ICAL</span>!
           </h1>
-          <p className="text-xl font-medium leading-relaxed max-w-xl text-foreground/80">
+          <p data-motion="hero" className="text-xl font-medium leading-relaxed max-w-xl text-foreground/80">
             A passionate Fullstack Developer who loves building high-performance web applications. I turn complex logic into clean, user-friendly digital experiences.
           </p>
-          <div className="flex flex-wrap gap-4 pt-2">
+          <div data-motion="hero" className="flex flex-wrap gap-4 pt-2">
             <Link href="/contact" className="neo-btn-primary px-6 py-3 font-bold text-base flex items-center gap-2">
               <span>Hire Me</span>
               <ArrowRight className="h-5 w-5" />
@@ -39,8 +43,8 @@ export default async function Home() {
         </div>
 
         {/* Profile Image Section */}
-        <div className="md:col-span-5 flex justify-center">
-          <div className="relative border-4 border-foreground bg-accent p-2 rounded-xl shadow-[8px_8px_0px_0px_rgba(26,26,29,1)] hover:translate-x-[-4px] hover:translate-y-[-4px] hover:shadow-[12px_12px_0px_0px_rgba(26,26,29,1)] transition-all">
+        <div data-motion="hero" className="md:col-span-5 flex justify-center">
+          <div data-motion-card className="motion-card relative border-4 border-foreground bg-accent p-2 rounded-xl shadow-[8px_8px_0px_0px_rgba(26,26,29,1)] transition-shadow hover:shadow-[12px_12px_0px_0px_rgba(26,26,29,1)]">
             <Image
               src="/myprofile.png"
               alt="Teuku Vaickal Rizki Irdian"
@@ -54,8 +58,8 @@ export default async function Home() {
       </section>
 
       {/* Quick Bio Section */}
-      <section className="grid grid-cols-1 md:grid-cols-3 gap-6 pt-8">
-        <div className="neo-card p-6 flex flex-col gap-3">
+      <section data-motion="stagger" className="grid grid-cols-1 md:grid-cols-3 gap-6 pt-8">
+        <div data-motion-item data-motion-card className="motion-card neo-card p-6 flex flex-col gap-3">
           <div className="bg-primary/20 border-2 border-foreground p-2 self-start rounded-md">
             <Code className="h-6 w-6 text-primary" />
           </div>
@@ -65,7 +69,7 @@ export default async function Home() {
           </p>
         </div>
 
-        <div className="neo-card p-6 flex flex-col gap-3">
+        <div data-motion-item data-motion-card className="motion-card neo-card p-6 flex flex-col gap-3">
           <div className="bg-secondary/20 border-2 border-foreground p-2 self-start rounded-md">
             <Cpu className="h-6 w-6 text-secondary" />
           </div>
@@ -75,7 +79,7 @@ export default async function Home() {
           </p>
         </div>
 
-        <div className="neo-card p-6 flex flex-col gap-3">
+        <div data-motion-item data-motion-card className="motion-card neo-card p-6 flex flex-col gap-3">
           <div className="bg-accent/20 border-2 border-foreground p-2 self-start rounded-md">
             <Award className="h-6 w-6 text-foreground" />
           </div>
@@ -88,7 +92,7 @@ export default async function Home() {
 
       {/* Experience Preview */}
       {latestExperiences.length > 0 && (
-        <section className="flex flex-col gap-6">
+        <section data-motion="reveal" className="flex flex-col gap-6">
           <div className="flex items-center justify-between border-b-2 border-foreground pb-2">
             <h2 className="text-2xl md:text-3xl font-heading font-black uppercase">Recent Experience</h2>
             <Link href="/experience" className="text-secondary font-bold hover:underline flex items-center gap-1">
@@ -96,9 +100,9 @@ export default async function Home() {
               <ArrowRight className="h-4 w-4" />
             </Link>
           </div>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div data-motion="stagger" className="grid grid-cols-1 md:grid-cols-2 gap-6">
             {latestExperiences.map((exp) => (
-              <div key={exp.id} className="neo-card p-6 flex flex-col gap-3">
+              <div key={exp.id} data-motion-item data-motion-card className="motion-card neo-card p-6 flex flex-col gap-3">
                 <span className="text-xs font-bold text-foreground/60">
                   {new Date(exp.startDate).toLocaleDateString("en-US", { month: "short", year: "numeric" })} -{" "}
                   {exp.isCurrent ? "Present" : exp.endDate ? new Date(exp.endDate).toLocaleDateString("en-US", { month: "short", year: "numeric" }) : ""}
@@ -114,7 +118,7 @@ export default async function Home() {
 
       {/* Certificates Preview */}
       {latestCertificates.length > 0 && (
-        <section className="flex flex-col gap-6">
+        <section data-motion="reveal" className="flex flex-col gap-6">
           <div className="flex items-center justify-between border-b-2 border-foreground pb-2">
             <h2 className="text-2xl md:text-3xl font-heading font-black uppercase">Latest Certificates</h2>
             <Link href="/certificate" className="text-secondary font-bold hover:underline flex items-center gap-1">
@@ -122,9 +126,9 @@ export default async function Home() {
               <ArrowRight className="h-4 w-4" />
             </Link>
           </div>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <div data-motion="stagger" className="grid grid-cols-1 md:grid-cols-3 gap-6">
             {latestCertificates.map((cert) => (
-              <div key={cert.id} className="neo-card p-6 flex flex-col gap-3">
+              <div key={cert.id} data-motion-item data-motion-card className="motion-card neo-card p-6 flex flex-col gap-3">
                 <h3 className="text-lg font-heading font-black line-clamp-1">{cert.title}</h3>
                 <p className="text-xs font-bold text-foreground/60">{cert.issuer}</p>
                 {cert.imageUrl && (
@@ -151,7 +155,7 @@ export default async function Home() {
 
       {/* Blog Preview */}
       {latestPosts.length > 0 && (
-        <section className="flex flex-col gap-6">
+        <section data-motion="reveal" className="flex flex-col gap-6">
           <div className="flex items-center justify-between border-b-2 border-foreground pb-2">
             <h2 className="text-2xl md:text-3xl font-heading font-black uppercase">Recent Articles</h2>
             <Link href="/blog" className="text-secondary font-bold hover:underline flex items-center gap-1">
@@ -159,9 +163,9 @@ export default async function Home() {
               <ArrowRight className="h-4 w-4" />
             </Link>
           </div>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div data-motion="stagger" className="grid grid-cols-1 md:grid-cols-2 gap-6">
             {latestPosts.map((post) => (
-              <div key={post.id} className="neo-card p-6 flex flex-col gap-4">
+              <div key={post.id} data-motion-item data-motion-card className="motion-card neo-card p-6 flex flex-col gap-4">
                 {post.coverImageUrl && (
                   <div className="relative border-2 border-foreground rounded aspect-video overflow-hidden">
                     <Image src={post.coverImageUrl} alt={post.title} fill className="object-cover" />

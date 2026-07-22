@@ -6,7 +6,7 @@ import { addBlogPost, editBlogPost } from "./actions";
 import { ArrowLeft, Save, Eye, Edit, Image as ImageIcon, X } from "lucide-react";
 import Link from "next/link";
 import ImageGalleryModal from "./ImageGalleryModal";
-import { marked } from "marked";
+import { renderSafeMarkdown } from "@/lib/markdown";
 
 interface BlogFormProps {
   editMode?: boolean;
@@ -170,7 +170,7 @@ export default function BlogForm({ editMode = false, initialData }: BlogFormProp
                   className="prose prose-lg max-w-none prose-headings:font-heading prose-headings:font-black prose-a:text-secondary prose-strong:text-foreground/90 font-medium"
                   dangerouslySetInnerHTML={{
                     __html: formData.content
-                      ? (marked.parse(formData.content, { breaks: true }) as string)
+                      ? renderSafeMarkdown(formData.content)
                       : "<p class='text-foreground/50'>Nothing to preview yet.</p>"
                   }}
                 />

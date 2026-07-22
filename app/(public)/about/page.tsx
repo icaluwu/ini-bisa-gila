@@ -1,6 +1,4 @@
 import Image from "next/image";
-import Link from "next/link";
-import { Terminal, Award, Briefcase, FileText } from "lucide-react";
 
 export const metadata = {
   title: "About Me",
@@ -16,15 +14,15 @@ export default function AboutPage() {
 
   return (
     <div className="flex flex-col gap-12 py-12 px-4 md:px-8 max-w-4xl mx-auto">
-      <div className="border-b-4 border-foreground pb-4">
+      <div data-motion="hero" className="border-b-4 border-foreground pb-4">
         <h1 className="text-4xl md:text-5xl font-heading font-black tracking-tight uppercase">
           About <span className="text-primary">Me</span>
         </h1>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-12 gap-8 items-start">
+      <div data-motion="reveal" className="grid grid-cols-1 md:grid-cols-12 gap-8 items-start">
         <div className="md:col-span-4 flex justify-center">
-          <div className="border-4 border-foreground bg-accent p-2 rounded-xl shadow-[6px_6px_0px_0px_rgba(26,26,29,1)]">
+          <div data-motion-card className="motion-card border-4 border-foreground bg-accent p-2 rounded-xl shadow-[6px_6px_0px_0px_rgba(26,26,29,1)]">
             <Image
               src="/myprofile.png"
               alt="Teuku Vaickal Rizki Irdian"
@@ -48,18 +46,19 @@ export default function AboutPage() {
       </div>
 
       {/* Skills Section */}
-      <section className="flex flex-col gap-6 pt-6">
+      <section data-motion="reveal" className="flex flex-col gap-6 pt-6">
         <h2 className="text-3xl font-heading font-black uppercase border-b-2 border-foreground pb-2">
           Skills &amp; Technologies
         </h2>
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div data-motion="stagger" className="grid grid-cols-1 md:grid-cols-3 gap-6">
           {skills.map((skillGroup) => (
-            <div key={skillGroup.category} className="neo-card p-6 flex flex-col gap-4">
+            <div key={skillGroup.category} data-motion-item data-motion-card className="motion-card neo-card p-6 flex flex-col gap-4">
               <h3 className="text-xl font-heading font-black text-secondary">{skillGroup.category}</h3>
               <div className="flex flex-wrap gap-2">
                 {skillGroup.items.map((skill) => (
                   <span
                     key={skill}
+                    data-motion-item
                     className="bg-accent/30 border-2 border-foreground px-2.5 py-1 text-xs font-bold rounded"
                   >
                     {skill}
@@ -72,20 +71,20 @@ export default function AboutPage() {
       </section>
 
       {/* Section Quick Stats/Highlights */}
-      <section className="grid grid-cols-2 md:grid-cols-4 gap-6 pt-6">
-        <div className="neo-card p-6 flex flex-col items-center justify-center text-center gap-1">
+      <section data-motion="stagger" className="grid grid-cols-2 md:grid-cols-4 gap-6 pt-6">
+        <div data-motion-item data-motion-card className="motion-card neo-card p-6 flex flex-col items-center justify-center text-center gap-1">
           <span className="text-3xl font-heading font-black text-primary">1+</span>
           <span className="text-xs font-bold uppercase tracking-wider text-foreground/60">Years Coding</span>
         </div>
-        <div className="neo-card p-6 flex flex-col items-center justify-center text-center gap-1">
+        <div data-motion-item data-motion-card className="motion-card neo-card p-6 flex flex-col items-center justify-center text-center gap-1">
           <span className="text-3xl font-heading font-black text-secondary">10+</span>
           <span className="text-xs font-bold uppercase tracking-wider text-foreground/60">Projects</span>
         </div>
-        <div className="neo-card p-6 flex flex-col items-center justify-center text-center gap-1">
+        <div data-motion-item data-motion-card className="motion-card neo-card p-6 flex flex-col items-center justify-center text-center gap-1">
           <span className="text-3xl font-heading font-black text-accent">5+</span>
           <span className="text-xs font-bold uppercase tracking-wider text-foreground/60">Certifications</span>
         </div>
-        <div className="neo-card p-6 flex flex-col items-center justify-center text-center gap-1">
+        <div data-motion-item data-motion-card className="motion-card neo-card p-6 flex flex-col items-center justify-center text-center gap-1">
           <span className="text-3xl font-heading font-black text-foreground">100%</span>
           <span className="text-xs font-bold uppercase tracking-wider text-foreground/60">Passion</span>
         </div>

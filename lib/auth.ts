@@ -1,6 +1,8 @@
+import "server-only";
+
 import NextAuth from "next-auth";
 import Credentials from "next-auth/providers/credentials";
-import { db } from "@/db";
+import { getDb } from "@/db";
 import { admins } from "@/db/schema";
 import { eq } from "drizzle-orm";
 import * as bcrypt from "bcryptjs";
@@ -21,6 +23,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         const password = credentials.password as string;
 
         try {
+          const db = getDb();
           const [admin] = await db
             .select()
             .from(admins)
@@ -40,8 +43,8 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
             id: String(admin.id),
             email: admin.email,
           };
-        } catch (error) {
-          console.error("Auth error:", error);
+        } catch {
+          console.error("Authentication failed because of a server error.");
           return null;
         }
       },
@@ -69,3 +72,12 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
   },
   secret: process.env.NEXTAUTH_SECRET,
 });
+
+export async function requireAdmin() {
+  const session = await auth();
+  if (!session?.user?.id) {
+    throw new Error("Unauthorized.");
+  }
+
+  return session;
+}

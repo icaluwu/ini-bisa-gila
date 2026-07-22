@@ -1,14 +1,14 @@
-import { db } from "@/db";
+import { getDb } from "@/db";
 import { certificates } from "@/db/schema";
 import { asc, desc } from "drizzle-orm";
 import CertificateForm from "./CertificateForm";
 import DeleteButton from "./DeleteButton";
-import { Award } from "lucide-react";
 import Image from "next/image";
 
 export const revalidate = 0;
 
 export default async function CertificateDashboard() {
+  const db = getDb();
   const list = await db.select().from(certificates).orderBy(asc(certificates.order), desc(certificates.issueDate));
 
   return (

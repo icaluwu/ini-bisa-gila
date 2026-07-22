@@ -1,11 +1,18 @@
 import Link from "next/link";
 import { Terminal, Award, Briefcase, FileText, ArrowLeft } from "lucide-react";
+import { auth } from "@/lib/auth";
+import { redirect } from "next/navigation";
 
-export default function DashboardLayout({
+export default async function DashboardLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
+  const session = await auth();
+  if (!session?.user?.id) {
+    redirect("/login");
+  }
+
   return (
     <div className="min-h-screen flex flex-col md:flex-row bg-background">
       {/* Dashboard Sidebar */}

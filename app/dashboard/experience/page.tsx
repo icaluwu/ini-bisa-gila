@@ -1,13 +1,13 @@
-import { db } from "@/db";
+import { getDb } from "@/db";
 import { experiences } from "@/db/schema";
 import { desc } from "drizzle-orm";
 import ExperienceForm from "./ExperienceForm";
 import DeleteButton from "./DeleteButton";
-import { Calendar, Award, Briefcase, Plus } from "lucide-react";
 
 export const revalidate = 0; // Disable cache for admin pages
 
 export default async function ExperienceDashboard() {
+  const db = getDb();
   const list = await db.select().from(experiences).orderBy(desc(experiences.startDate));
 
   return (

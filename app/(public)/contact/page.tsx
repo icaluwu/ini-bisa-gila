@@ -1,11 +1,31 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { Mail, Phone, MapPin, Send, CheckCircle2 } from "lucide-react";
+import { animate } from "animejs/animation";
 
 export default function ContactPage() {
   const [submitted, setSubmitted] = useState(false);
   const [loading, setLoading] = useState(false);
+  const successRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!submitted || !successRef.current || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      return;
+    }
+
+    const animation = animate(successRef.current, {
+      scale: [0.92, 1],
+      rotate: [-1.5, 0],
+      opacity: [0.65, 1],
+      duration: 520,
+      ease: "outBack(1.45)",
+    });
+
+    return () => {
+      animation.revert();
+    };
+  }, [submitted]);
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -18,15 +38,15 @@ export default function ContactPage() {
 
   return (
     <div className="flex flex-col gap-12 py-12 px-4 md:px-8 max-w-4xl mx-auto">
-      <div className="border-b-4 border-foreground pb-4">
+      <div data-motion="hero" className="border-b-4 border-foreground pb-4">
         <h1 className="text-4xl md:text-5xl font-heading font-black tracking-tight uppercase">
           Contact <span className="text-primary">Me</span>
         </h1>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-12 gap-8 items-start">
+      <div data-motion="stagger" className="grid grid-cols-1 md:grid-cols-12 gap-8 items-start">
         {/* Contact Info */}
-        <div className="md:col-span-5 flex flex-col gap-6">
+        <div data-motion-item className="md:col-span-5 flex flex-col gap-6">
           <h2 className="text-2xl font-heading font-black">Let&apos;s Build Something!</h2>
           <p className="text-md text-foreground/80 leading-relaxed">
             Have a project in mind, want to hire me, or just want to chat about technology, design, or coding? Drop a message!
@@ -68,9 +88,9 @@ export default function ContactPage() {
         </div>
 
         {/* Contact Form */}
-        <div className="md:col-span-7">
+        <div data-motion-item className="md:col-span-7">
           {submitted ? (
-            <div className="neo-card p-8 text-center flex flex-col items-center gap-4 bg-accent/15">
+            <div ref={successRef} className="neo-card p-8 text-center flex flex-col items-center gap-4 bg-accent/15">
               <CheckCircle2 className="h-16 w-16 text-primary stroke-[2.5]" />
               <h2 className="text-3xl font-heading font-black">Message Sent!</h2>
               <p className="text-md text-foreground/80 leading-relaxed">
@@ -84,7 +104,7 @@ export default function ContactPage() {
               </button>
             </div>
           ) : (
-            <form onSubmit={handleSubmit} className="neo-card p-6 flex flex-col gap-4">
+            <form onSubmit={handleSubmit} data-motion-card className="motion-card neo-card p-6 flex flex-col gap-4">
               <div className="flex flex-col gap-1.5">
                 <label htmlFor="name" className="text-sm font-bold">Name</label>
                 <input

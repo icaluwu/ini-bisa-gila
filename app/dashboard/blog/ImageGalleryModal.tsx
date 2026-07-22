@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect, useTransition } from "react";
+import React, { useCallback, useState, useEffect, useTransition } from "react";
 import { X, Upload, Trash2, Edit2, Check, Loader2, Image as ImageIcon } from "lucide-react";
 import { getGalleryImages, addGalleryImage, updateGalleryImage, deleteGalleryImage } from "./galleryActions";
 
@@ -25,29 +25,41 @@ interface ImageGalleryModalProps {
 
 export default function ImageGalleryModal({ isOpen, onClose, onSelectImage, mode = "insert" }: ImageGalleryModalProps) {
   const [images, setImages] = useState<GalleryImage[]>([]);
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
   const [uploadError, setUploadError] = useState<string | null>(null);
   const [editingId, setEditingId] = useState<number | null>(null);
   const [editTitle, setEditTitle] = useState("");
   const [isPending, startTransition] = useTransition();
 
-  useEffect(() => {
-    if (isOpen) {
-      fetchImages();
-    }
-  }, [isOpen]);
-
-  const fetchImages = async () => {
+  const fetchImages = useCallback(async () => {
     setLoading(true);
     try {
       const data = await getGalleryImages();
       setImages(data);
-    } catch (error) {
-      console.error(error);
+    } catch {
+      console.error("Unable to refresh the image gallery.");
     } finally {
       setLoading(false);
     }
-  };
+  }, []);
+
+  useEffect(() => {
+    if (!isOpen) return;
+
+    let active = true;
+    getGalleryImages()
+      .then((data) => {
+        if (active) setImages(data);
+      })
+      .catch(() => console.error("Unable to load the image gallery."))
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [isOpen]);
 
   const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -81,7 +93,7 @@ export default function ImageGalleryModal({ isOpen, onClose, onSelectImage, mode
           body: formData,
         });
 
-        let body;
+        let body: { error?: string; url?: string };
         try {
           body = await res.json();
         } catch {
@@ -94,14 +106,19 @@ export default function ImageGalleryModal({ isOpen, onClose, onSelectImage, mode
         }
 
         const { url } = body;
+        if (!url) {
+          throw new Error("Server tidak mengembalikan URL gambar.");
+        }
         const title = file.name.replace(/\.[^/.]+$/, "");
 
         await addGalleryImage({ url, title, fileSize: file.size });
-        fetchImages();
+        await fetchImages();
         e.target.value = "";
-      } catch (err: any) {
-        setUploadError(err.message || "Gagal mengunggah gambar ke server.");
-        console.error(err);
+      } catch (err: unknown) {
+        setUploadError(
+          err instanceof Error ? err.message : "Gagal mengunggah gambar ke server.",
+        );
+        console.error("Image upload failed.");
       }
     });
   };
@@ -112,9 +129,9 @@ export default function ImageGalleryModal({ isOpen, onClose, onSelectImage, mode
     try {
       await deleteGalleryImage(id);
       setImages(images.filter((img) => img.id !== id));
-    } catch (error) {
+    } catch {
       alert("Gagal menghapus gambar.");
-      console.error(error);
+      console.error("Unable to delete the gallery image.");
     }
   };
 
@@ -131,9 +148,9 @@ export default function ImageGalleryModal({ isOpen, onClose, onSelectImage, mode
         images.map((img) => (img.id === id ? { ...img, title: editTitle } : img))
       );
       setEditingId(null);
-    } catch (error) {
+    } catch {
       alert("Gagal memperbarui judul.");
-      console.error(error);
+      console.error("Unable to update the gallery image title.");
     }
   };
 

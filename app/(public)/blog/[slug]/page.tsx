@@ -1,15 +1,16 @@
-import { db } from "@/db";
+import { getDb } from "@/db";
 import { blogPosts } from "@/db/schema";
 import { eq } from "drizzle-orm";
 import { notFound } from "next/navigation";
 import Image from "next/image";
 import Link from "next/link";
 import { Calendar, ArrowLeft, Tag } from "lucide-react";
-import { marked } from "marked";
+import { renderSafeMarkdown } from "@/lib/markdown";
 
 export const revalidate = 3600; // Cache for 1 hour
 
 export async function generateStaticParams() {
+  const db = getDb();
   const posts = await db
     .select({ slug: blogPosts.slug })
     .from(blogPosts)
@@ -27,6 +28,7 @@ interface BlogPostPageProps {
 }
 
 export async function generateMetadata({ params }: BlogPostPageProps) {
+  const db = getDb();
   const { slug } = await params;
   const [post] = await db
     .select()
@@ -47,6 +49,7 @@ export async function generateMetadata({ params }: BlogPostPageProps) {
 }
 
 export default async function BlogPostPage({ params }: BlogPostPageProps) {
+  const db = getDb();
   const { slug } = await params;
   const [post] = await db
     .select()
@@ -58,9 +61,14 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
     notFound();
   }
 
+  const safeContent = post.content ? renderSafeMarkdown(post.content) : "";
+
   return (
-    <article className="flex flex-col gap-8 py-12 px-4 md:px-8 max-w-3xl mx-auto">
-      <div>
+    <article data-reading-article className="flex flex-col gap-8 py-12 px-4 md:px-8 max-w-3xl mx-auto">
+      <div className="reading-progress-track" aria-hidden="true">
+        <span data-motion="reading-progress" className="reading-progress-bar" />
+      </div>
+      <div data-motion="hero">
         <Link
           href="/blog"
           className="inline-flex items-center gap-1.5 font-bold hover:text-primary transition-colors mb-6 text-sm"
@@ -94,7 +102,7 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
       </div>
 
       {post.coverImageUrl && (
-        <div className="relative border-4 border-foreground rounded-xl aspect-video overflow-hidden shadow-[6px_6px_0px_0px_rgba(26,26,29,1)]">
+        <div data-motion="reveal" data-motion-card className="motion-card relative border-4 border-foreground rounded-xl aspect-video overflow-hidden shadow-[6px_6px_0px_0px_rgba(26,26,29,1)]">
           <Image
             src={post.coverImageUrl}
             alt={post.title}
@@ -106,9 +114,10 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
       )}
 
       {/* Blog Content */}
-      <div 
+      <div
+        data-motion="reveal"
         className="prose prose-lg max-w-none prose-headings:font-heading prose-headings:font-black prose-a:text-secondary prose-strong:text-foreground/90 font-medium leading-relaxed pt-4 border-t border-foreground/10"
-        dangerouslySetInnerHTML={{ __html: post.content ? (marked.parse(post.content, { breaks: true }) as string) : "" }}
+        dangerouslySetInnerHTML={{ __html: safeContent }}
       />
     </article>
   );

@@ -1,12 +1,16 @@
 import { MetadataRoute } from "next";
-import { db } from "@/db";
+import { getDb } from "@/db";
 import { blogPosts } from "@/db/schema";
 import { eq } from "drizzle-orm";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  let posts: any[] = [];
+  let posts: Array<{ slug: string; updatedAt: Date | null }> = [];
   try {
-    posts = await db.select().from(blogPosts).where(eq(blogPosts.published, true));
+    const db = getDb();
+    posts = await db
+      .select({ slug: blogPosts.slug, updatedAt: blogPosts.updatedAt })
+      .from(blogPosts)
+      .where(eq(blogPosts.published, true));
   } catch (error) {
     console.error("Sitemap generation database error:", error);
   }

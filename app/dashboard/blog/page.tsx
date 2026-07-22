@@ -1,13 +1,14 @@
-import { db } from "@/db";
+import { getDb } from "@/db";
 import { blogPosts } from "@/db/schema";
 import { desc } from "drizzle-orm";
 import Link from "next/link";
 import DeleteButton from "./DeleteButton";
-import { Plus, Edit3, Eye, Calendar } from "lucide-react";
+import { Plus, Edit3, Eye } from "lucide-react";
 
 export const revalidate = 0;
 
 export default async function BlogDashboard() {
+  const db = getDb();
   const posts = await db.select().from(blogPosts).orderBy(desc(blogPosts.createdAt));
 
   return (

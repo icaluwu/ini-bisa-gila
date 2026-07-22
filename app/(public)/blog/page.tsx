@@ -1,6 +1,6 @@
 import Link from "next/link";
 import Image from "next/image";
-import { db } from "@/db";
+import { getDb } from "@/db";
 import { blogPosts } from "@/db/schema";
 import { desc, eq } from "drizzle-orm";
 import { FileText, Calendar, Tag } from "lucide-react";
@@ -13,6 +13,7 @@ export const metadata = {
 };
 
 export default async function BlogPage() {
+  const db = getDb();
   const publishedPosts = await db
     .select()
     .from(blogPosts)
@@ -21,7 +22,7 @@ export default async function BlogPage() {
 
   return (
     <div className="flex flex-col gap-12 py-12 px-4 md:px-8 max-w-4xl mx-auto">
-      <div className="border-b-4 border-foreground pb-4">
+      <div data-motion="hero" className="border-b-4 border-foreground pb-4">
         <h1 className="text-4xl md:text-5xl font-heading font-black tracking-tight uppercase">
           My <span className="text-primary">Blog</span>
         </h1>
@@ -34,9 +35,9 @@ export default async function BlogPage() {
           <p className="text-foreground/75">Articles and tutorials are currently being written. Stay tuned!</p>
         </div>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+        <div data-motion="stagger" className="grid grid-cols-1 md:grid-cols-2 gap-8">
           {publishedPosts.map((post) => (
-            <article key={post.id} className="neo-card p-6 flex flex-col gap-4">
+            <article key={post.id} data-motion-item data-motion-card className="motion-card neo-card p-6 flex flex-col gap-4">
               {post.coverImageUrl && (
                 <div className="relative border-2 border-foreground rounded-lg overflow-hidden aspect-video shadow-[2px_2px_0px_0px_rgba(26,26,29,1)]">
                   <Image

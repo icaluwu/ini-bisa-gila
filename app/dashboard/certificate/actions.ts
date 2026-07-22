@@ -1,9 +1,11 @@
 "use server";
 
-import { db } from "@/db";
+import { getDb } from "@/db";
 import { certificates } from "@/db/schema";
 import { eq } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
+import { requireAdmin } from "@/lib/auth";
+import { certificateInputSchema, idSchema, parseInput } from "@/lib/validation";
 
 export async function addCertificate(formData: {
   title: string;
@@ -14,14 +16,18 @@ export async function addCertificate(formData: {
   description?: string;
   order: number;
 }) {
+  await requireAdmin();
+  const db = getDb();
+  const input = parseInput(certificateInputSchema, formData);
+
   await db.insert(certificates).values({
-    title: formData.title,
-    issuer: formData.issuer,
-    issueDate: new Date(formData.issueDate),
-    credentialUrl: formData.credentialUrl || null,
-    imageUrl: formData.imageUrl || null,
-    description: formData.description || null,
-    order: formData.order,
+    title: input.title,
+    issuer: input.issuer,
+    issueDate: new Date(input.issueDate),
+    credentialUrl: input.credentialUrl || null,
+    imageUrl: input.imageUrl || null,
+    description: input.description || null,
+    order: input.order,
   });
 
   revalidatePath("/");
@@ -40,26 +46,34 @@ export async function editCertificate(
     order: number;
   }
 ) {
+  await requireAdmin();
+  const db = getDb();
+  const certificateId = parseInput(idSchema, id);
+  const input = parseInput(certificateInputSchema, formData);
+
   await db
     .update(certificates)
     .set({
-      title: formData.title,
-      issuer: formData.issuer,
-      issueDate: new Date(formData.issueDate),
-      credentialUrl: formData.credentialUrl || null,
-      imageUrl: formData.imageUrl || null,
-      description: formData.description || null,
-      order: formData.order,
+      title: input.title,
+      issuer: input.issuer,
+      issueDate: new Date(input.issueDate),
+      credentialUrl: input.credentialUrl || null,
+      imageUrl: input.imageUrl || null,
+      description: input.description || null,
+      order: input.order,
       updatedAt: new Date(),
     })
-    .where(eq(certificates.id, id));
+    .where(eq(certificates.id, certificateId));
 
   revalidatePath("/");
   revalidatePath("/certificate");
 }
 
 export async function deleteCertificate(id: number) {
-  await db.delete(certificates).where(eq(certificates.id, id));
+  await requireAdmin();
+  const db = getDb();
+  const certificateId = parseInput(idSchema, id);
+  await db.delete(certificates).where(eq(certificates.id, certificateId));
   revalidatePath("/");
   revalidatePath("/certificate");
 }

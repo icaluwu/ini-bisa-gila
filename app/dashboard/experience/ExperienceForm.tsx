@@ -3,7 +3,7 @@
 import React, { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { addExperience, editExperience } from "./actions";
-import { Plus, Edit3, X, Image as ImageIcon } from "lucide-react";
+import { Edit3, X, Image as ImageIcon } from "lucide-react";
 import ImageGalleryModal from "../blog/ImageGalleryModal";
 
 interface ExperienceFormProps {

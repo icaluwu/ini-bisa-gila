@@ -11,8 +11,11 @@ async function run() {
   const sql = neon(process.env.DATABASE_URL!);
   const db = drizzle(sql, { schema });
 
-  const email = process.env.ADMIN_EMAIL || "rizdian31@gmail.com";
-  const password = process.env.ADMIN_PASSWORD || "supersecurepassword123";
+  const email = process.env.ADMIN_EMAIL;
+  const password = process.env.ADMIN_PASSWORD;
+  if (!email || !password) {
+    throw new Error("ADMIN_EMAIL and ADMIN_PASSWORD are required for seeding.");
+  }
 
   const passwordHash = await bcrypt.hash(password, 10);
   await db.delete(schema.admins);

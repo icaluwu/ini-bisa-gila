@@ -1,15 +1,24 @@
 "use server";
 
-import { db } from "@/db";
+import { getDb } from "@/db";
 import { galleryImages } from "@/db/schema";
 import { eq, desc } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import path from "path";
 import fs from "fs/promises";
 import { del } from "@vercel/blob";
+import { requireAdmin } from "@/lib/auth";
+import {
+  galleryImageInputSchema,
+  galleryTitleSchema,
+  idSchema,
+  parseInput,
+} from "@/lib/validation";
 
 export async function getGalleryImages() {
   try {
+    await requireAdmin();
+    const db = getDb();
     return await db.select().from(galleryImages).orderBy(desc(galleryImages.createdAt));
   } catch (error) {
     console.error("Failed to fetch gallery images:", error);
@@ -23,12 +32,15 @@ export async function addGalleryImage(data: {
   fileSize: number;
 }) {
   try {
+    await requireAdmin();
+    const db = getDb();
+    const input = parseInput(galleryImageInputSchema, data);
     const [newImg] = await db
       .insert(galleryImages)
       .values({
-        url: data.url,
-        title: data.title,
-        fileSize: data.fileSize,
+        url: input.url,
+        title: input.title,
+        fileSize: input.fileSize,
       })
       .returning();
     
@@ -42,10 +54,14 @@ export async function addGalleryImage(data: {
 
 export async function updateGalleryImage(id: number, title: string) {
   try {
+    await requireAdmin();
+    const db = getDb();
+    const imageId = parseInput(idSchema, id);
+    const safeTitle = parseInput(galleryTitleSchema, title);
     await db
       .update(galleryImages)
-      .set({ title })
-      .where(eq(galleryImages.id, id));
+      .set({ title: safeTitle })
+      .where(eq(galleryImages.id, imageId));
     
     revalidatePath("/dashboard/blog");
   } catch (error) {
@@ -56,15 +72,18 @@ export async function updateGalleryImage(id: number, title: string) {
 
 export async function deleteGalleryImage(id: number) {
   try {
+    await requireAdmin();
+    const db = getDb();
+    const imageId = parseInput(idSchema, id);
     // Get image record first so we can delete the physical file
     const [img] = await db
       .select()
       .from(galleryImages)
-      .where(eq(galleryImages.id, id))
+      .where(eq(galleryImages.id, imageId))
       .limit(1);
 
     // Delete from database
-    await db.delete(galleryImages).where(eq(galleryImages.id, id));
+    await db.delete(galleryImages).where(eq(galleryImages.id, imageId));
 
     if (img?.url) {
       if (img.url.startsWith("/uploads/")) {
